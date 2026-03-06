@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IHM Project — Gestion Courses & Repas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #1A1A2E;
+      --card:   #0F3460;
+      --accent: #E94560;
+      --green:  #2EC4B6;
+      --yellow: #FFD60A;
+      --light:  #F0EEE9;
+      --muted:  #8892A4;
+      --white:  #FFFFFF;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--navy);
+      color: var(--light);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(26,26,46,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(233,69,96,0.2);
+    }
+    nav .logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--accent); letter-spacing: 0.04em; }
+    nav ul { list-style: none; display: flex; gap: 2rem; }
+    nav ul a { color: var(--muted); text-decoration: none; font-size: 0.85rem; letter-spacing: 0.05em; transition: color 0.2s; }
+    nav ul a:hover { color: var(--light); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 8rem 2.5rem 5rem;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: -30%; right: -10%;
+      width: 55vw; height: 55vw;
+      background: radial-gradient(circle, rgba(233,69,96,0.12) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .hero-content { max-width: 700px; position: relative; }
+    .hero-tag {
+      display: inline-block;
+      background: var(--accent); color: #fff;
+      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.12em;
+      padding: 0.3rem 0.9rem; border-radius: 2px;
+      margin-bottom: 1.8rem; text-transform: uppercase;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 700; line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 em { color: var(--accent); font-style: italic; }
+    .hero p { font-size: 1.1rem; color: var(--muted); max-width: 520px; margin-bottom: 2.5rem; }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: var(--accent); color: #fff;
+      padding: 0.85rem 2rem; border-radius: 3px;
+      text-decoration: none; font-weight: 500; font-size: 0.95rem;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .hero-cta:hover { background: #c73550; transform: translateY(-2px); }
+
+    /* ── SECTIONS ── */
+    section { padding: 5rem 2.5rem; max-width: 1100px; margin: 0 auto; }
+    .section-label {
+      font-size: 0.75rem; font-weight: 500; letter-spacing: 0.15em;
+      color: var(--accent); text-transform: uppercase; margin-bottom: 0.8rem;
+    }
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 700; line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .lead { font-size: 1.05rem; color: var(--muted); max-width: 620px; margin-bottom: 3rem; }
+
+    /* ── CARDS ── */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px; padding: 2rem;
+      transition: transform 0.25s, box-shadow 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--color, var(--accent));
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .card-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .card h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: 0.6rem; color: var(--white); }
+    .card p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── TIMELINE ── */
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0.5rem; top: 0; bottom: 0;
+      width: 2px; background: linear-gradient(to bottom, var(--accent), var(--green));
+    }
+    .timeline-item { position: relative; padding: 0 0 2.5rem 2rem; }
+    .timeline-dot {
+      position: absolute; left: -1.6rem; top: 0.35rem;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--accent); border: 3px solid var(--navy);
+    }
+    .timeline-date { font-size: 0.78rem; color: var(--accent); letter-spacing: 0.08em; margin-bottom: 0.4rem; font-weight: 500; }
+    .timeline-item h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .timeline-item p { font-size: 0.92rem; color: var(--muted); }
+
+    /* ── PERSONAS ── */
+    .personas { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .persona {
+      background: var(--card); border-radius: 10px; padding: 2rem;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .persona-header { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1.5rem; }
+    .persona-avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; flex-shrink: 0;
+    }
+    .persona-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; }
+    .persona-sub { font-size: 0.82rem; color: var(--muted); }
+    .persona-quote {
+      font-style: italic; font-size: 0.95rem;
+      border-left: 3px solid var(--accent);
+      padding-left: 1rem; margin-bottom: 1.2rem;
+      color: var(--light);
+    }
+    .tag { display: inline-block; background: rgba(255,255,255,0.07); color: var(--muted); font-size: 0.78rem; padding: 0.2rem 0.65rem; border-radius: 30px; margin: 0.2rem 0.15rem 0 0; }
+
+    /* ── IPS ── */
+    .ip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+    .ip {
+      background: var(--card); border-radius: 8px; padding: 1.5rem;
+      text-align: center; border: 1px solid rgba(255,255,255,0.06);
+      transition: transform 0.2s;
+    }
+    .ip:hover { transform: translateY(-3px); }
+    .ip-emoji { font-size: 2.2rem; margin-bottom: 0.8rem; }
+    .ip-num { font-size: 0.7rem; font-weight: 500; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.3rem; }
+    .ip h4 { font-family: 'Playfair Display', serif; font-size: 1rem; margin-bottom: 0.5rem; }
+    .ip p { font-size: 0.82rem; color: var(--muted); }
+
+    /* ── SOLUTION ── */
+    .solution-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+    .solution-feature { display: flex; gap: 1rem; padding: 1.2rem 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .solution-feature:last-child { border-bottom: none; }
+    .feat-icon { width: 44px; height: 44px; border-radius: 10px; background: rgba(46,196,182,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+    .feat-title { font-weight: 500; margin-bottom: 0.25rem; }
+    .feat-sub { font-size: 0.85rem; color: var(--muted); }
+    .highlight-box {
+      background: var(--card); border-radius: 10px; padding: 2rem;
+      border: 1px solid rgba(233,69,96,0.25);
+    }
+    .highlight-box h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 1rem; color: var(--accent); }
+
+    /* ── VIDEO SECTION ── */
+    .videos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    .video-card {
+      background: var(--card); border-radius: 8px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06); transition: transform 0.2s;
+    }
+    .video-card:hover { transform: translateY(-3px); }
+    .video-thumb {
+      background: linear-gradient(135deg, rgba(233,69,96,0.2), rgba(46,196,182,0.1));
+      height: 140px; display: flex; align-items: center; justify-content: center; font-size: 3rem;
+    }
+    .video-info { padding: 1.2rem; }
+    .video-info h4 { font-family: 'Playfair Display', serif; margin-bottom: 0.4rem; }
+    .video-info p { font-size: 0.85rem; color: var(--muted); }
+    .video-badge {
+      display: inline-block; background: var(--accent); color: #fff;
+      font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 2px; margin-top: 0.7rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 3rem 2.5rem; text-align: center;
+      color: var(--muted); font-size: 0.85rem;
+    }
+    footer strong { color: var(--accent); }
+
+    /* ── DIVIDER ── */
+    .divider { height: 1px; background: rgba(255,255,255,0.07); max-width: 1100px; margin: 0 auto; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .personas, .solution-grid, .videos { grid-template-columns: 1fr; }
+      nav ul { display: none; }
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(30px);} to { opacity:1; transform:none;} }
+    .hero-content > * { animation: fadeUp 0.7s ease both; }
+    .hero-content > *:nth-child(1) { animation-delay: 0.1s; }
+    .hero-content > *:nth-child(2) { animation-delay: 0.25s; }
+    .hero-content > *:nth-child(3) { animation-delay: 0.4s; }
+    .hero-content > *:nth-child(4) { animation-delay: 0.55s; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="logo">IHM · Courses & Repas</span>
+  <ul>
+    <li><a href="#contexte">Contexte</a></li>
+    <li><a href="#methode">Méthode</a></li>
+    <li><a href="#personas">Personas</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#prototype">Prototype</a></li>
+    <li><a href="#evaluation">Évaluation</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <span class="hero-tag">Projet IHM · 2025–2026</span>
+    <h1>Gestion des <em>courses</em> &amp; repas étudiants</h1>
+    <p>Comment aider les étudiants à mieux planifier leurs repas, réduire le gaspillage et respecter leur budget alimentaire ?</p>
+    <a class="hero-cta" href="#contexte">Découvrir le projet ↓</a>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CONTEXTE -->
+<section id="contexte">
+  <p class="section-label">01 · Contexte</p>
+  <h2>Un problème quotidien vécu par des milliers d'étudiants</h2>
+  <p class="lead">Les étudiants en autonomie font face à un triple défi : budget serré, manque de temps et gaspillage alimentaire. Ces contraintes se combinent et génèrent des frustrations récurrentes.</p>
+  <div class="cards">
+    <div class="card" style="--color:#E94560">
+      <div class="card-icon">💸</div>
+      <h3>Budget serré</h3>
+      <p>~150€/mois en moyenne pour se nourrir. Une mauvaise course peut dérégler le budget de toute la semaine.</p>
+    </div>
+    <div class="card" style="--color:#2EC4B6">
+      <div class="card-icon">⏰</div>
+      <h3>Manque de temps</h3>
+      <p>Les emplois du temps chargés laissent peu de place à la planification alimentaire. On mange ce qu'on trouve.</p>
+    </div>
+    <div class="card" style="--color:#FFD60A">
+      <div class="card-icon">🗑️</div>
+      <h3>Gaspillage alimentaire</h3>
+      <p>Achats impulsifs et manque de visibilité sur le stock entraînent 20–30% de gaspillage estimé chez les étudiants.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MÉTHODE -->
+<section id="methode">
+  <p class="section-label">02 · Méthode</p>
+  <h2>Processus de conception centré utilisateur</h2>
+  <p class="lead">Chaque étape s'appuie sur des données réelles collectées auprès d'utilisateurs, pas sur des hypothèses.</p>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">Étape 1 — Introspection</div>
+      <h3>Auto-observation</h3>
+      <p>En tant qu'étudiant, j'ai observé et vécu directement les frictions liées aux courses et repas. Ces observations ont guidé les premières hypothèses à tester.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--green)"></div>
+      <div class="timeline-date" style="color:var(--green)">Étape 2 — Interviews (CIT)</div>
+      <h3>Entretiens sur incidents critiques</h3>
+      <p>3 entretiens semi-directifs avec des étudiants réels. Technique des incidents critiques : les interviewés racontent des situations récentes et problématiques, pas des opinions générales. Les interviews ont été enregistrées et analysées.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--yellow)"></div>
+      <div class="timeline-date" style="color:var(--yellow)">Étape 3 — Analyse</div>
+      <h3>Interaction Points & Personas</h3>
+      <p>Les incidents critiques ont été convertis en 5 interaction points. Deux personas ont été construits à partir des profils récurrents identifiés dans les interviews.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">Étape 4 — Idéation</div>
+      <h3>Brainstorming & conception</h3>
+      <p>8 idées générées, évaluées selon leur capacité à répondre aux interaction points. Sélection de la solution la plus pertinente et faisable.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- INTERACTION POINTS -->
+<section>
+  <p class="section-label">02 · Résultats interviews</p>
+  <h2>5 Interaction Points identifiés</h2>
+  <p class="lead">Moments précis où les utilisateurs rencontrent une friction dans leur quotidien alimentaire.</p>
+  <div class="ip-grid">
+    <div class="ip">
+      <div class="ip-emoji">🌙</div>
+      <div class="ip-num">IP 01</div>
+      <h4>Frigo vide le soir</h4>
+      <p>Découverte tardive d'un frigo vide, obligation d'improviser ou commander à prix élevé.</p>
+    </div>
+    <div class="ip">
+      <div class="ip-emoji">🛒</div>
+      <div class="ip-num">IP 02</div>
+      <h4>Courses sans liste</h4>
+      <p>Achats impulsifs et oublis récurrents faute de préparation.</p>
+    </div>
+    <div class="ip">
+      <div class="ip-emoji">💳</div>
+      <div class="ip-num">IP 03</div>
+      <h4>Budget dépassé</h4>
+      <p>Mauvaise visibilité sur les dépenses, surprise désagréable en caisse.</p>
+    </div>
+    <div class="ip">
+      <div class="ip-emoji">🗑️</div>
+      <div class="ip-num">IP 04</div>
+      <h4>Gaspillage</h4>
+      <p>Aliments non utilisés à temps, péremption non détectée.</p>
+    </div>
+    <div class="ip">
+      <div class="ip-emoji">⚡</div>
+      <div class="ip-num">IP 05</div>
+      <h4>Manque de temps</h4>
+      <p>Pas assez de temps pour cuisiner, recours à des solutions coûteuses.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PERSONAS -->
+<section id="personas">
+  <p class="section-label">03 · Personas</p>
+  <h2>Qui sont nos utilisateurs ?</h2>
+  <p class="lead">Deux profils complémentaires construits à partir des interviews.</p>
+  <div class="personas">
+    <div class="persona">
+      <div class="persona-header">
+        <div class="persona-avatar" style="background:rgba(233,69,96,0.15)">👨‍💻</div>
+        <div>
+          <div class="persona-name">Lucas, 21 ans</div>
+          <div class="persona-sub">Licence 2 · Colocation · Budget 150€/mois</div>
+        </div>
+      </div>
+      <p class="persona-quote">« J'ouvre le frigo le soir et il y a rien. »</p>
+      <p style="font-size:0.9rem;color:var(--muted);margin-bottom:1rem">Fait ses courses sans liste, oublie des ingrédients essentiels et commande souvent des plats quand le frigo est vide. Son problème principal : l'organisation.</p>
+      <div>
+        <span class="tag">Désorganisé</span>
+        <span class="tag">Gaspille</span>
+        <span class="tag">Cuisine peu</span>
+      </div>
+    </div>
+    <div class="persona">
+      <div class="persona-header">
+        <div class="persona-avatar" style="background:rgba(46,196,182,0.15)">👩‍🎓</div>
+        <div>
+          <div class="persona-name">Amina, 23 ans</div>
+          <div class="persona-sub">Master 1 · Studio · Budget 100€/mois</div>
+        </div>
+      </div>
+      <p class="persona-quote" style="border-color:var(--green)">« Je jette des aliments alors que j'ai si peu d'argent. »</p>
+      <p style="font-size:0.9rem;color:var(--muted);margin-bottom:1rem">Cuisine régulièrement mais sans planifier ses repas sur la semaine. Elle gaspille des aliments achetés en trop, et dépasse son budget malgré ses efforts.</p>
+      <div>
+        <span class="tag">Budget serré</span>
+        <span class="tag">Cuisine souvent</span>
+        <span class="tag">Gaspillage involontaire</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <p class="section-label">04 · Solution</p>
+  <h2>Application mobile de planification repas &amp; courses</h2>
+  <p class="lead">Une solution qui répond directement aux 5 interaction points identifiés.</p>
+  <div class="solution-grid">
+    <div>
+      <div class="solution-feature">
+        <div class="feat-icon">🗓️</div>
+        <div>
+          <div class="feat-title">Planificateur hebdomadaire</div>
+          <div class="feat-sub">Choisir ses repas pour la semaine → génération automatique de la liste de courses adaptée au budget.</div>
+        </div>
+      </div>
+      <div class="solution-feature">
+        <div class="feat-icon">📦</div>
+        <div>
+          <div class="feat-title">Inventaire du frigo</div>
+          <div class="feat-sub">Suivi des stocks avec alertes de péremption pour éviter le gaspillage.</div>
+        </div>
+      </div>
+      <div class="solution-feature">
+        <div class="feat-icon">👨‍🍳</div>
+        <div>
+          <div class="feat-title">Suggestions de recettes</div>
+          <div class="feat-sub">Recettes proposées selon ce qu'on a déjà dans le frigo — mode « frigo vide » avec 3 ingrédients.</div>
+        </div>
+      </div>
+    </div>
+    <div class="highlight-box">
+      <h3>Pourquoi cette solution ?</h3>
+      <p style="color:var(--muted);font-size:0.95rem;margin-bottom:1rem">Elle répond simultanément aux 5 interaction points identifiés lors des interviews. Chaque fonctionnalité est directement liée à une friction vécue par Lucas ou Amina.</p>
+      <p style="color:var(--muted);font-size:0.95rem">La combinaison planification + inventaire + recettes la rend <strong style="color:var(--light)">innovante</strong> par rapport aux solutions existantes qui n'adressent qu'un seul de ces aspects à la fois.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROTOTYPE VIDÉO -->
+<section id="prototype">
+  <p class="section-label">05 · Prototype vidéo</p>
+  <h2>4 scénarios filmés</h2>
+  <p class="lead">Chaque prototype vidéo illustre un cas d'usage concret de la solution.</p>
+  <div class="videos">
+    <div class="video-card">
+      <div class="video-thumb">🗓️</div>
+      <div class="video-info">
+        <h4>V1 — Planification semaine</h4>
+        <p>Lucas planifie ses repas et génère sa liste de courses en quelques secondes depuis son canapé.</p>
+        <span class="video-badge">Lien YouTube à venir</span>
+      </div>
+    </div>
+    <div class="video-card">
+      <div class="video-thumb">🥗</div>
+      <div class="video-info">
+        <h4>V2 — Gestion des restes</h4>
+        <p>Amina reçoit une alerte anti-gaspillage et choisit une recette adaptée à ce qu'elle a dans le frigo.</p>
+        <span class="video-badge">Lien YouTube à venir</span>
+      </div>
+    </div>
+    <div class="video-card">
+      <div class="video-thumb">🌙</div>
+      <div class="video-info">
+        <h4>V3 — Mode frigo vide</h4>
+        <p>Trouver une recette réalisable avec seulement 3 ingrédients disponibles, un soir de semaine.</p>
+        <span class="video-badge">Lien YouTube à venir</span>
+      </div>
+    </div>
+    <div class="video-card">
+      <div class="video-thumb">💰</div>
+      <div class="video-info">
+        <h4>V4 — Suivi budget</h4>
+        <p>Visualiser ses dépenses alimentaires de la semaine et anticiper les prochaines courses.</p>
+        <span class="video-badge">Lien YouTube à venir</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ÉVALUATION -->
+<section id="evaluation">
+  <p class="section-label">06 · Évaluation</p>
+  <h2>Comment la solution a été testée</h2>
+  <p class="lead">Test utilisateur avec la technique du think-aloud, suivi d'un questionnaire de satisfaction.</p>
+  <div class="cards">
+    <div class="card" style="--color:#E94560">
+      <div class="card-icon">👁️</div>
+      <h3>Visionnage guidé</h3>
+      <p>2–3 étudiants (non impliqués dans la conception) regardent les prototypes vidéo en pensant à voix haute.</p>
+    </div>
+    <div class="card" style="--color:#2EC4B6">
+      <div class="card-icon">📋</div>
+      <h3>Questionnaire</h3>
+      <p>Utilité perçue, facilité de compréhension, intention d'utilisation — échelle Likert 1–5.</p>
+    </div>
+    <div class="card" style="--color:#FFD60A">
+      <div class="card-icon">🔄</div>
+      <h3>Itération</h3>
+      <p>Les retours sont analysés et intégrés dans la solution pour améliorer les points bloquants identifiés.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PERSPECTIVES -->
+<section>
+  <p class="section-label">07 · Perspectives</p>
+  <h2>Recul sur le projet</h2>
+  <p class="lead">Ce projet montre qu'une approche centrée utilisateur, même contrainte en temps, produit des solutions pertinentes.</p>
+  <div class="cards">
+    <div class="card" style="--color:#8892A4">
+      <div class="card-icon">⚠️</div>
+      <h3>Limites</h3>
+      <p>Projet solo, peu d'itérations possibles, personas partiellement hypothétiques, évaluation limitée.</p>
+    </div>
+    <div class="card" style="--color:#2EC4B6">
+      <div class="card-icon">🚀</div>
+      <h3>Améliorations futures</h3>
+      <p>Plus d'utilisateurs testés, données nutritionnelles, API supermarchés en temps réel, mode colocation.</p>
+    </div>
+    <div class="card" style="--color:#FFD60A">
+      <div class="card-icon">💡</div>
+      <h3>Ce que j'ai appris</h3>
+      <p>L'interview est l'étape la plus critique. Des questions bien posées sur des faits réels valent mieux que des opinions générales.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p><strong>Projet IHM 2025–2026</strong> · Gestion des courses & repas étudiants</p>
+  <p style="margin-top:0.5rem">Université · Interaction Homme-Machine · Présentation le 19 Mars 2026</p>
+</footer>
+
+</body>
+</html>
